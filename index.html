@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marathi Story 100 - Lucky Draw & Promotion</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+      color: #0d2b45;
+      padding: 16px;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(13, 71, 161, 0.14);
+      overflow: hidden;
+      padding-bottom: 24px;
+    }
+    .header {
+      background: linear-gradient(135deg, #0d47a1, #1976d2, #2196f3);
+      color: #fff;
+      text-align: center;
+      padding: 24px 16px;
+    }
+    .header h1 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+    .header p {
+      font-size: 0.92rem;
+      opacity: 0.95;
+    }
+    .badge {
+      display: inline-block;
+      background: #e3f2fd;
+      color: #0d47a1;
+      font-weight: bold;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      margin-top: 10px;
+    }
+    .step-card {
+      margin: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1.5px solid #d6e9ff;
+      background: #f8fbff;
+      transition: all 0.3s ease;
+    }
+    .step-card.active {
+      border-color: #1976d2;
+      background: #fff;
+      box-shadow: 0 4px 14px rgba(25, 118, 210, 0.14);
+    }
+    .step-card.locked {
+      opacity: 0.55;
+      pointer-events: none;
+      filter: grayscale(0.35);
+    }
+    .step-card.completed {
+      border-color: #0288d1;
+      background: #eef8ff;
+    }
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .step-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #0d2b45;
+    }
+    .status-pill {
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    .status-locked { background: #e1e8f0; color: #4a607a; }
+    .status-open { background: #bbdefb; color: #0d47a1; }
+    .status-done { background: #b3e5fc; color: #01579b; }
+    .step-desc {
+      font-size: 0.9rem;
+      color: #2c4763;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+      margin-top: 8px;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .btn-whatsapp { background: #1565c0; color: #fff; }
+    .btn-unlock { background: #1e88e5; color: #fff; }
+    .btn-youtube { background: #0d47a1; color: #fff; }
+    .btn-confirm { background: #0288d1; color: #fff; }
+    .btn-submit { background: #01579b; color: #fff; }
+    .btn:disabled {
+      background: #b0bec5;
+      cursor: not-allowed;
+    }
+    .video-box {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      background: #071e36;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .video-box iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .timer-bar {
+      background: #e3f2fd;
+      color: #0d47a1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .warning-box {
+      background: #fff3cd;
+      color: #664d03;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+      display: none;
+      text-align: center;
+      font-weight: 600;
+    }
+    input[type="tel"] {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid #90caf9;
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-bottom: 10px;
+      outline: none;
+      color: #0d2b45;
+    }
+    input[type="tel"]:focus {
+      border-color: #1565c0;
+    }
+    .result-box {
+      margin: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      background: #f0f7ff;
+      border: 1.5px dashed #64b5f6;
+      text-align: center;
+    }
+    .preview-tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .preview-tabs button {
+      flex: 1;
+      padding: 8px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+      border: 1px solid #90caf9;
+      background: #fff;
+      color: #0d47a1;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .status-display {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .winner-card {
+      background: #bbdefb;
+      color: #0d47a1;
+      border: 1px solid #64b5f6;
+    }
+    .loser-card {
+      background: #e1f5fe;
+      color: #01579b;
+      border: 1px solid #81d4fa;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>Marathi Story 100</h1>
+    <p>खास प्रमोशन आणि Lucky Winner मोहीम</p>
+    <div class="badge">बक्षीस: ₹350 Mobile Recharge</div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="step-card active" id="step1">
+    <div class="step-header">
+      <span class="step-title">Step 1 – WhatsApp Share</span>
+      <span class="status-pill status-open" id="badge1">सुरू आहे</span>
+    </div>
+    <p class="step-desc">
+      सुरुवातीला व्हिडिओ लॉक आहे. ही लिंक <strong>5 मित्रांना आणि 3 WhatsApp ग्रुपमध्ये</strong> शेअर करा.
+    </p>
+    <button class="btn btn-whatsapp" onclick="shareWhatsApp()">WhatsApp वर शेअर करा</button>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step-card locked" id="step2">
+    <div class="step-header">
+      <span class="step-title">Step 2 – व्हिडिओ Unlock</span>
+      <span class="status-pill status-locked" id="badge2">लॉक</span>
+    </div>
+    <p class="step-desc">
+      WhatsApp वर शेअर करून वेबसाइटवर परत आल्यानंतर खालील बटण दाबून व्हिडिओ अनलॉक करा.
+    </p>
+    <button class="btn btn-unlock" id="unlockBtn" onclick="unlockVideos()" disabled>मी लिंक शेअर केली — व्हिडिओ उघडा</button>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step-card locked" id="step3">
+    <div class="step-header">
+      <span class="step-title">Step 3 – व्हिडिओ १ पाहणे (40 सेकंद)</span>
+      <span class="status-pill status-locked" id="badge3">लॉक</span>
+    </div>
+    <p class="step-desc">
+      दिलेला YouTube व्हिडिओ पूर्ण <strong>40 सेकंद</strong> पाहा. त्याआधी बंद केल्यास <strong>Rewatch Video</strong> करावा लागेल.
+    </p>
+    <div class="video-box">
+      <div id="player1"></div>
+    </div>
+    <div class="timer-bar" id="timer1">व्हिडिओ सुरू करा — 40 सेकंद बाकी</div>
+    <div class="warning-box" id="warn1">40 सेकंद पूर्ण होण्याआधी व्हिडिओ थांबला! पुन्हा Play करून पूर्ण पाहा (Rewatch Video).</div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step-card locked" id="step4">
+    <div class="step-header">
+      <span class="step-title">Step 4 – व्हिडिओ २ पाहणे व Comment</span>
+      <span class="status-pill status-locked" id="badge4">लॉक</span>
+    </div>
+    <p class="step-desc">
+      हा दुसरा व्हिडिओ <strong>40 सेकंद</strong> पाहा आणि नंतर YouTube वर जाऊन छानशी <strong>Comment</strong> करा.
+    </p>
+    <div class="video-box">
+      <div id="player2"></div>
+    </div>
+    <div class="timer-bar" id="timer2">व्हिडिओ २ सुरू करा — 40 सेकंद बाकी</div>
+    <div class="warning-box" id="warn2">40 सेकंद पूर्ण होण्याआधी व्हिडिओ थांबला! पुन्हा Play करून पूर्ण पाहा (Rewatch Video).</div>
+    
+    <div id="commentSection" style="display:none; margin-top:10px;">
+      <a href="https://youtu.be/3nXY6lsMqwk?si=ICcHl7O4Z7FJK5Pp" target="_blank" class="btn btn-youtube" onclick="enableCommentConfirm()">YouTube वर Comment करा</a>
+      <button class="btn btn-confirm" id="confirmCommentBtn" onclick="completeStep4()" disabled>मी व्हिडिओवर Comment केली आहे</button>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step-card locked" id="step5">
+    <div class="step-header">
+      <span class="step-title">Step 5 – Subscribe करा</span>
+      <span class="status-pill status-locked" id="badge5">लॉक</span>
+    </div>
+    <p class="step-desc">
+      आता <strong>Marathi Story 100</strong> या YouTube चॅनेलला Subscribe करा आणि परत वेबसाइटवर या.
+    </p>
+    <a href="https://youtube.com/@marathi_story_100?si=45ckMc9YoBw-NkUX" target="_blank" class="btn btn-youtube" onclick="enableSubConfirm()">Subscribe Now (Marathi Story 100)</a>
+    <button class="btn btn-confirm" id="confirmSubBtn" onclick="completeStep5()" disabled>मी चॅनेल Subscribe केले आहे</button>
+  </div>
+
+  <!-- STEP 6 -->
+  <div class="step-card locked" id="step6">
+    <div class="step-header">
+      <span class="step-title">Step 6 – Mobile Number नोंदवा</span>
+      <span class="status-pill status-locked" id="badge6">लॉक</span>
+    </div>
+    <p class="step-desc">
+      बक्षिसाच्या नोंदणीसाठी आपला १० अंकी मोबाईल नंबर टाका. <strong>(OTP येणार नाही)</strong>
+    </p>
+    <input type="tel" id="mobileInput" maxlength="10" placeholder="उदा. 98XXXXXXXX" />
+    <button class="btn btn-submit" onclick="submitMobile()">नोंदणी पूर्ण करा</button>
+    <p id="formMsg" style="margin-top:8px; font-size:0.88rem; font-weight:600;"></p>
+  </div>
+
+  <!-- STEP 7 -->
+  <div class="result-box">
+    <h3 style="font-size:1.05rem; margin-bottom:6px; color:#0d47a1;">Step 7 – Lucky Winner माहिती</h3>
+    <p style="font-size:0.88rem; color:#2c4763; line-height:1.5;">
+      चॅनेलचे <strong>1K Subscribers</strong> पूर्ण झाल्यावर पात्र सदस्यांमधून <strong>Lucky Winner</strong> निवडले जातील आणि विजेत्यांना <strong>₹350 Mobile Recharge</strong> मिळेल.
+    </p>
+    <div class="preview-tabs">
+      <button onclick="showStatus('pending')">प्रतीक्षा</button>
+      <button onclick="showStatus('winner')">Winner</button>
+      <button onclick="showStatus('not_selected')">Not Selected</button>
+    </div>
+    <div class="status-display" id="statusDisplay" style="background:#e3f2fd; color:#0d47a1;">
+      निकाल लवकरच जाहीर होईल (1K Subscribers पूर्ण झाल्यावर).
+    </div>
+  </div>
+</div>
+
+<!-- YouTube IFrame API -->
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+  let player1, player2;
+  let time1 = 40, time2 = 40;
+  let interval1 = null, interval2 = null;
+  let step3Done = false, step4VideoDone = false;
+
+  function setStepState(stepNum, state) {
+    const card = document.getElementById('step' + stepNum);
+    const badge = document.getElementById('badge' + stepNum);
+    card.classList.remove('locked', 'active', 'completed');
+    badge.classList.remove('status-locked', 'status-open', 'status-done');
+
+    if (state === 'locked') {
+      card.classList.add('locked');
+      badge.classList.add('status-locked');
+      badge.innerText = 'लॉक';
+    } else if (state === 'active') {
+      card.classList.add('active');
+      badge.classList.add('status-open');
+      badge.innerText = 'सुरू आहे';
+    } else if (state === 'completed') {
+      card.classList.add('completed');
+      badge.classList.add('status-done');
+      badge.innerText = 'पूर्ण ✓';
+    }
+  }
+
+  function shareWhatsApp() {
+    const text = encodeURIComponent(
+      "Marathi Story 100 खास ऑफर!\nव्हिडिओ पहा आणि ₹350 Mobile Recharge जिंकण्याची संधी मिळवा.\nआत्ताच भेट द्या: " + window.location.href
+    );
+    window.open("https://api.whatsapp.com/send?text=" + text, "_blank");
+
+    setStepState(1, 'completed');
+    setStepState(2, 'active');
+    document.getElementById('unlockBtn').disabled = false;
+  }
+
+  function unlockVideos() {
+    setStepState(2, 'completed');
+    setStepState(3, 'active');
+  }
+
+  function onYouTubeIframeAPIReady() {
+    player1 = new YT.Player('player1', {
+      videoId: 'PQAwk7QZlFU',
+      playerVars: { rel: 0, modestbranding: 1 },
+      events: { onStateChange: onPlayer1StateChange }
+    });
+
+    player2 = new YT.Player('player2', {
+      videoId: '3nXY6lsMqwk',
+      playerVars: { rel: 0, modestbranding: 1 },
+      events: { onStateChange: onPlayer2StateChange }
+    });
+  }
+
+  function onPlayer1StateChange(event) {
+    if (step3Done) return;
+    if (event.data === YT.PlayerState.PLAYING) {
+      document.getElementById('warn1').style.display = 'none';
+      if (!interval1) {
+        interval1 = setInterval(() => {
+          time1--;
+          document.getElementById('timer1').innerText = `व्हिडिओ पाहत रहा: ${time1} सेकंद बाकी...`;
+          if (time1 <= 0) {
+            clearInterval(interval1);
+            interval1 = null;
+            step3Done = true;
+            document.getElementById('timer1').innerText = "40 सेकंद पूर्ण झाले!";
+            document.getElementById('timer1').style.background = "#bbdefb";
+            document.getElementById('timer1').style.color = "#0d47a1";
+            setStepState(3, 'completed');
+            setStepState(4, 'active');
+          }
+        }, 1000);
+      }
+    } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+      if (time1 > 0 && interval1) {
+        clearInterval(interval1);
+        interval1 = null;
+        document.getElementById('warn1').style.display = 'block';
+        document.getElementById('timer1').innerText = `Rewatch Video — ${time1} सेकंद बाकी`;
+      }
+    }
+  }
+
+  function onPlayer2StateChange(event) {
+    if (step4VideoDone) return;
+    if (event.data === YT.PlayerState.PLAYING) {
+      document.getElementById('warn2').style.display = 'none';
+      if (!interval2) {
+        interval2 = setInterval(() => {
+          time2--;
+          document.getElementById('timer2').innerText = `व्हिडिओ २ पाहत रहा: ${time2} सेकंद बाकी...`;
+          if (time2 <= 0) {
+            clearInterval(interval2);
+            interval2 = null;
+            step4VideoDone = true;
+            document.getElementById('timer2').innerText = "40 सेकंद पूर्ण! आता खाली Comment करा.";
+            document.getElementById('timer2').style.background = "#bbdefb";
+            document.getElementById('timer2').style.color = "#0d47a1";
+            document.getElementById('commentSection').style.display = 'block';
+          }
+        }, 1000);
+      }
+    } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+      if (time2 > 0 && interval2) {
+        clearInterval(interval2);
+        interval2 = null;
+        document.getElementById('warn2').style.display = 'block';
+        document.getElementById('timer2').innerText = `Rewatch Video — ${time2} सेकंद बाकी`;
+      }
+    }
+  }
+
+  function enableCommentConfirm() {
+    setTimeout(() => {
+      document.getElementById('confirmCommentBtn').disabled = false;
+    }, 2000);
+  }
+
+  function completeStep4() {
+    setStepState(4, 'completed');
+    setStepState(5, 'active');
+  }
+
+  function enableSubConfirm() {
+    setTimeout(() => {
+      document.getElementById('confirmSubBtn').disabled = false;
+    }, 2000);
+  }
+
+  function completeStep5() {
+    setStepState(5, 'completed');
+    setStepState(6, 'active');
+  }
+
+  function submitMobile() {
+    const mobile = document.getElementById('mobileInput').value.trim();
+    const msg = document.getElementById('formMsg');
+
+    if (!/^[6-9]\d{9}$/.test(mobile)) {
+      msg.style.color = "#b71c1c";
+      msg.innerText = "कृपया वैध १० अंकी मोबाईल नंबर टाका.";
+      return;
+    }
+
+    let savedNumbers = JSON.parse(localStorage.getItem('ms100_numbers') || '[]');
+    if (savedNumbers.includes(mobile)) {
+      msg.style.color = "#0d47a1";
+      msg.innerText = "हा मोबाईल नंबर आधीच नोंदवला गेला आहे.";
+      return;
+    }
+
+    savedNumbers.push(mobile);
+    localStorage.setItem('ms100_numbers', JSON.stringify(savedNumbers));
+
+    setStepState(6, 'completed');
+    msg.style.color = "#01579b";
+    msg.innerText = `अभिनंदन! तुमचा नंबर (${mobile}) Lucky Draw साठी यशस्वीरित्या नोंदवला गेला आहे.`;
+  }
+
+  function showStatus(type) {
+    const box = document.getElementById('statusDisplay');
+    box.className = 'status-display';
+    if (type === 'winner') {
+      box.classList.add('winner-card');
+      box.innerText = "अभिनंदन! तुम्ही Lucky Winner ठरला आहात! तुम्हाला लवकरच ₹350 Mobile Recharge मिळेल.";
+    } else if (type === 'not_selected') {
+      box.classList.add('loser-card');
+      box.innerText = "Not Selected / Better Luck Next Time! पुढच्या वेळी नक्की प्रयत्न करा.";
+    } else {
+      box.style.background = "#e3f2fd";
+      box.style.color = "#0d47a1";
+      box.innerText = "निकाल लवकरच जाहीर होईल (1K Subscribers पूर्ण झाल्यावर).";
+    }
+  }
+</script>
+
+</body>
+    </html>
+    
